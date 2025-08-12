@@ -16,14 +16,25 @@ class Project extends Model
     {
         return $this->hasMany(Task::class);
     }
-    public function admin ()
+    public function members()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsToMany(User::class, 'project_users')
+                    ->withPivot('role')
+                    ->withTimestamps();
     }
-    public function staff ()
+
+    public function admins()
     {
-        return $this->belongsToMany(User::class);
+        return $this->users()->wherePivot('role', 'admin');
     }
+
+
+    public function staff()
+    {
+        return $this->users()->wherePivot('role', 'staff');
+    }
+
+
 
 
 
