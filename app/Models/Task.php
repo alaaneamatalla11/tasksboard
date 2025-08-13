@@ -20,7 +20,7 @@ class Task extends Model
         'due_date' => 'datetime',
     ];
 
-    public function assignedtask ()
+    public function assignedTask ()
     {
         return $this->belongsTo(User::class);
     }
@@ -28,7 +28,7 @@ class Task extends Model
     {
         return $this->belongsTo(Project::class);
     }
-    public function createdby ()
+    public function createdBy ()
     {
         return $this->belongsTo(User::class);
     }

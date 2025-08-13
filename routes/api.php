@@ -21,3 +21,6 @@ Route::get('/projects/{projectId}/members', [ProjectController::class, 'getAllMe
 
 //Tasks
 Route::apiResource('tasks', TaskController::class);
+Route::post('tasks/{id}/assaigned-to', [TaskController::class , 'assaignedTo']);
+Route::patch('tasks/{id}/task-status', [TaskController::class , 'taskStatus']);
+Route::patch('tasks/{id}/task-propriority', [TaskController::class , 'taskPropriority']);

@@ -22,7 +22,7 @@ class TaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'         => 'required|string|min2|max:255' ,
+            'title'         => 'required|string|min:2|max:255' ,
             'description'   => 'nullable|string|max:2000' ,
             'priority'      => 'required|in:low,medium,high' ,
             'due_date'      => 'nullable|date',
