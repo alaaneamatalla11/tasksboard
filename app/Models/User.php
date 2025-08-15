@@ -6,11 +6,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use App\Traits\LogsActivity;
 
-class User extends Authenticatable
+
+
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable , LogsActivity;
+
 
     /**
      * The attributes that are mass assignable.
@@ -48,7 +54,9 @@ class User extends Authenticatable
     }
     public function projects()
     {
-        return $this->belongsToMany(Project::class);
+        return $this->belongsToMany(Project::class,'project_users')
+                ->withPivot('role')
+                ->withTimestamps();
     }
 
     public function assignedtasks()
@@ -63,4 +71,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Activitylog::class);
     }
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
 }
+
