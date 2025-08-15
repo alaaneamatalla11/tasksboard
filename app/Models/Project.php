@@ -3,9 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+
 
 class Project extends Model
 {
+    use LogsActivity ,HasFactory;
+
+
     protected $fillable = [
         'name',
         'description',
@@ -25,13 +32,13 @@ class Project extends Model
 
     public function admins()
     {
-        return $this->users()->wherePivot('role', 'admin');
+        return $this->members()->wherePivot('role', 'admin');
     }
 
 
     public function staff()
     {
-        return $this->users()->wherePivot('role', 'staff');
+        return $this->members()->wherePivot('role', 'staff');
     }
 
 

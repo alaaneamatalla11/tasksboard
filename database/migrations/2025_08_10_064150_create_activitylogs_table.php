@@ -13,11 +13,12 @@ return new class extends Migration
     {
         Schema::create('activitylogs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('user_id')->nullable();
             $table->string('action');
             $table->string('model_type');
             $table->unsignedBigInteger('model_id');
             $table->text('description')->nullable();
+            $table->json('changes')->nullable(); 
             $table->timestamps();
         });
     }

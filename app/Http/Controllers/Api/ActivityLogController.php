@@ -16,7 +16,7 @@ class ActivityLogController extends Controller
      */
     public function index()
     {
-        $logs = Activitylog::with('user')->get();
+        $logs = Activitylog::with('user')->paginate(10);
         return $this->successResponse($logs, 'Activity logs fetched successfully');
     }
 

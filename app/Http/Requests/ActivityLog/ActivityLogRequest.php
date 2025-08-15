@@ -22,7 +22,7 @@ class ActivityLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id'=>'required|exists:users,id',
+            'user_id'     => auth()->id(),
             'action'=>'required|string|max:255',
             'model_type'=>'required|string|max:255',
             'model_id'=>'required|integer',

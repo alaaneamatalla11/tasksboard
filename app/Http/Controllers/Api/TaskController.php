@@ -7,90 +7,132 @@ use App\Http\Requests\Task\TaskRequest;
 use App\Http\Requests\Task\TaskAssignUserRequest;
 use App\Http\Requests\Task\TaskPropriorityRequest;
 use App\Http\Requests\Task\TaskStatusRequest;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
-use Illuminate\Http\Request;
-
 use App\Traits\ApiResponse;
-
 
 class TaskController extends Controller
 {
     use ApiResponse;
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
-        $tasks = Task::with('assignedtask', 'project', 'createdby')->get();
-        return $this->successResponse($tasks, 'Tasks fetched sucssufully');
+        $tasks = Task::with(['assignedtask', 'project', 'createdby'])->paginate(10);
+        return $this->successResponse(
+            TaskResource::collection($tasks),
+            'Tasks fetched successfully'
+        );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(TaskRequest $request)
     {
-        $tasks = Task::create($request->validated());
-        return $this->successResponse($tasks, 'Tasks created sucssufully');
+        $task = Task::create($request->validated());
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task created successfully'
+        );
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        $task = Task::with('assignedtask', 'project', 'createdby')->get();
-        if (!$task) {
-            return $this->errorResponse('Task not found ', 404);
-        }
-        return $this->successResponse($task, 'Task details fetched');
-    }
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(TaskRequest $request, string $id)
-    {
-        $task = task::find($id);
+        $task = Task::with(['assignedtask', 'project', 'createdby'])->find($id);
 
         if (!$task) {
-            return $this->errorResponse('Task not found ', 404);
+            return $this->errorResponse('Task not found', 404);
+        }
+
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task details fetched'
+        );
+    }
+
+    public function update(TaskRequest $request, string $id)
+    {
+        $task = Task::find($id);
+
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
         }
 
         $task->update($request->validated());
-        return $this->successResponse($task, 'Task updated successfully');
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task updated successfully'
+        );
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        $task = Task::findorFail($id)->delete();
+        $task = Task::find($id);
+
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
+
+        $task->delete();
 
         return $this->successResponse(null, 'Task deleted successfully');
     }
-    public function assaignedTo(TaskAssignUserRequest $request, $id)
+
+    public function assignedTo(TaskAssignUserRequest $request, $id)
     {
+        $task = Task::find($id);
+
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
+
         $data = $request->validated();
-        $task = Task::findOrFail($id)->update($data);
+        $task->update($data);
 
-        return $this->successResponse($task, 'Task assaigned to member successfully');
+        if (isset($data['user_id'])) {
+            $task->log('task_assigned', "Task #{$task->id} assigned to user #{$data['user_id']}");
+        } else {
+            $task->log('task_assigned', "Task #{$task->id} assigned without specific user_id");
+        }
+
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task assigned to member successfully'
+        );
     }
-
 
     public function taskStatus(TaskStatusRequest $request, $id)
     {
-        $data = $request->validated();
-        $task = Task::findOrFail($id)->update($data);
+        $task = Task::find($id);
 
-        return $this->successResponse($task, 'Task status update successfully');
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
+
+        $data = $request->validated();
+        $task->update($data);
+
+        $task->log('task_status_updated', "Status of Task #{$task->id} updated to {$data['status']}");
+
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task status updated successfully'
+        );
     }
 
     public function taskPropriority(TaskPropriorityRequest $request, $id)
     {
-        $data = $request->validated();
-        $task = Task::findOrFail($id)->update($data);
+        $task = Task::find($id);
 
-        return $this->successResponse($task, 'Task propriority update successfully');
+        if (!$task) {
+            return $this->errorResponse('Task not found', 404);
+        }
+
+        $data = $request->validated();
+        $task->update($data);
+
+        $task->log('task_priority_updated', "Priority of Task #{$task->id} updated to {$data['priority']}");
+
+        return $this->successResponse(
+            new TaskResource($task),
+            'Task priority updated successfully'
+        );
     }
 }
